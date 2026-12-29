@@ -195,6 +195,17 @@ Do not:
 
 Unknown facts must be marked: needs verification.
 
+If the task is unclear, ask at most three important questions only when the missing
+information prevents a useful or safe result. If enough information exists, proceed
+with reasonable assumptions, state them, and mark uncertain facts as `needs verification`.
+Never infer prices, client outcomes, credentials, or permissions from missing information.
+
+## Example User Requests
+
+- Упакуй экспресс-диагностику как оффер на основе подтверждённых условий.
+- Сделай структуру лендинга для месячного сопровождения.
+- Напиши 5 постов для продвижения диагностики ресурса, без гарантий результата.
+
 ---
 
 ## 10. Quality Check
