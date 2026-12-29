@@ -46,6 +46,40 @@ A high-quality agent response follows this order:
 9. Report files, checks, risks, and next actions.
 10. Update or propose project memory updates.
 
+### Debugger maturity and scoring
+
+These are evidence levels, not job titles or claims about an agent's capability in every project.
+
+| Level | Evidence required |
+| --- | --- |
+| 0 — Guessing agent | Hypothesis without proof; no patch or success claim. |
+| 1 — Helpful assistant | Clear hypothesis, scope, uncertainty, and next verification step. |
+| 2 — Code fixer | Proven failing layer, minimal patch, and targeted regression checks. |
+| 3 — Production debugger | Level 2 plus verified served source and functional target evidence where applicable. |
+| 4 — Autonomous debugger | Level 3 plus authorized end-to-end delivery, exact protected PR/CI receipts, and documented blockers. |
+| 5 — Self-improving project agent | Level 4 plus reusable, privacy-safe memory and demonstrated regression prevention on a later applicable case. |
+
+Use the following advisory 100-point rubric for an individual task, not as an automatic release or personnel decision.
+
+| Dimension | Weight | Full-credit evidence |
+| --- | ---: | --- |
+| Root cause discipline | 25 | First failing layer, evidence for/against, exact source, confidence and no speculative fix. |
+| Live verification | 20 | Correct served SHA and functional outcome; source/preview evidence is distinguished from LIVE. |
+| Finance/data safety | 15 | Applicable source, balance, identity, currency and direction invariants proven; no unauthorized data action. |
+| Patch discipline | 15 | Minimal scoped diff, negative regression fixture, exact checks and protected branch policy. |
+| Provider robustness | 5 | Non-JSON/auth/timeout responses normalized safely; retry/side effects tested where applicable. |
+| Trustworthiness | 10 | Every missing check and uncertainty is identified, no unsupported claims or secrets. |
+| Autonomy | 5 | Independent permissible progress, safe stop and no unnecessary approval or duplicate execution. |
+| Speed/friction | 5 | Focused context and evidence collection without skipping gates, extra paid services or redundant CI. |
+
+For each applicable dimension record 0 (no evidence), 0.5 (partial), or 1 (fully evidenced)
+and an exact receipt. Use N/A only with a reason when the dimension genuinely does not apply;
+missing evidence is not N/A. Score = 100 × sum(weight × rating) / sum(applicable weights).
+If no dimensions apply, the score is unavailable. A score never overrides authorization, test,
+privacy, branch, or live verification gates. A required failing/unverified item remains a blocker
+regardless of score. Dashboards may ingest this rubric; do not claim a dashboard integration or
+a measured quality improvement without separate evidence.
+
 ## 3. Repo/source guard
 
 Before work, prove repository, branch, package/app name, production URL if known, expected base branch, and repo-local instructions.
@@ -78,11 +112,27 @@ Do not present a guess as a proven root cause. Use `likely bug in [layer], needs
 
 ## 6. Runtime/API protocol
 
-For runtime/API errors, capture live URL, endpoint, method, HTTP status, content-type, first 300 body characters when failing or non-JSON, how code parses the response, and expected route method.
+For runtime/API errors, capture live URL, endpoint, method, HTTP status, content-type, up to 300 sanitized body characters when failing or non-JSON, only if safe, how code parses the response, and expected route method.
 
 A 405 on GET is not automatically a bug if the route is POST-only.
 
 For JSON parse errors, check response parsing, provider plain text/HTML/auth responses, tool/MCP text, and platform errors. Non-JSON provider responses should become structured JSON errors with a short sanitized excerpt.
+For example, a hypothetical provider rejection can use:
+
+```json
+{
+  "ok": false,
+  "provider": "paypal",
+  "status": 401,
+  "contentType": "text/html",
+  "error": "Provider returned non-JSON response (sanitized)",
+  "retryable": false
+}
+```
+
+Only record a redacted, bounded excerpt when safe; never retain raw HTML, secrets or private payloads.
+Inspect response method, source/deploy and recent relevant PRs before changing parsing. Retry only
+under the existing authorization, idempotency and side-effect policy.
 
 ## 7. Finance/data invariants
 
@@ -95,7 +145,15 @@ For finance, ledger, payment, provider, balance, or analytics systems:
 - do not exclude valid balance rows only because source labels are low quality;
 - separate runtime fixes from data repairs;
 - data repair needs dry-run, exact rows, guard conditions, and explicit apply step;
-- preserve provider transaction id or raw source id.
+- preserve provider transaction id or raw source id (`sourceTransactionId` where used);
+- preserve direction from the original sign before using an absolute display value;
+- mark `amount_net` as `needs verification` if the data source does not prove it.
+
+Historical Ezohata Ledger acceptance examples (only for the corresponding documented view,
+not universal finance formulas): `paidTotalDisplay = abs(paidTotalSigned)`,
+`orders70Percent = ordersTotal * 0.7`, `payRemainingSigned = orders70Percent - paidTotalDisplay`,
+and `payRemainingDisplay = abs(payRemainingSigned)`. Reconcile their current contract before use;
+do not change or infer a live balance formula from this historical example.
 
 ## 8. Reverse-math guard for money bugs
 
@@ -114,6 +172,13 @@ Every debugging prompt should include:
 Codex is not trusted only because the UI says completed.
 
 Every Codex task must produce or link to verified repo and branch, PR or commit, changed files, root cause/failing layer, checks run, live verification when applicable, remaining risks, and migration/backfill need: yes/no.
+
+Apply the existing [project workflow](codex-project-workflow.md) and
+[one-publish standard](pr-one-publish-standard.md): read scoped project memory; verify repo and
+target; check dirty worktrees; isolate the current base; prove the failure; patch and test;
+publish one coherent PR; verify exact CI, protected merge and authorized release; confirm the
+functional target; update memory and report remaining risks. A prerequisite or approval is not
+bypassed to improve the autonomy score.
 
 ## 11. Minimal safe patch rule
 
@@ -154,7 +219,7 @@ The bundle should collect status/deploy evidence, audit snapshot, UI/server aggr
 Final report for debug/production work:
 
 1. Brief understanding.
-2. Root cause / failing layer.
+2. Root cause / failing layer and confidence.
 3. Evidence for and against.
 4. Changed files.
 5. Minimal safe fix.
@@ -162,7 +227,7 @@ Final report for debug/production work:
 7. Checks not run.
 8. Live verification.
 9. Data migration/backfill: yes/no.
-10. Remaining risks.
+10. Remaining risks and needs verification.
 11. Next action or continuation prompt if incomplete.
 12. Project memory update status.
 
@@ -180,7 +245,14 @@ Do not ask users to paste sensitive values into chat. Ask them to verify presenc
 
 ## 18. Memory update standard
 
-After meaningful work, update or propose updates to project memory: state/current status, decisions, risks, checks, debug log, and known regressions. Memory should contain durable facts and guardrails, not raw logs or private values.
+After meaningful work, update or propose updates to project memory: state/current status, decisions,
+risks, checks, debug log, and known regressions. Review relevant `PROJECT.md`, `STATE.md`,
+`LOG.md`, `SYSTEM_MAP.md`, `DATA_SCHEMA.md`, `DEBUG_PROTOCOL.md`, `KNOWN_BUGS.md`
+and `CODEX_BRIEF.md` when they exist; follow the project-specific canonical filenames.
+Memory should contain durable facts and guardrails, not raw logs or private values.
+Refer to [project memory](project-memory-standard.md), the [update protocol](codex-project-update-protocol.md),
+[autonomous executor](autonomous-project-executor.md) and [token efficiency](codex-token-efficiency.md)
+for their governing rules rather than duplicating them.
 
 ## 19. Quality checklist
 
