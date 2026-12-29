@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2026-12-29 — Runtime instruction polish
+
+- Confirmed all three structural sample files and existing standalone runtime entries; marked the business offer fictional and its outcomes non-guaranteed.
+- Checked local index references; external method-repository references remain separately scoped.
+- Added sample requests and bounded clarification rules to the two canonical runtime instructions.
+- Preserved the existing two-agent architecture, report formats, method and safety rules.
+
+Status: documented update; private ChatGPT Project import is not verified.
+
 ## v1.3 — Final Infrastructure Validation
 
 - Strengthened project-ready instructions (fully standalone runtime)

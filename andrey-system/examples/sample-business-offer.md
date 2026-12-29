@@ -1,5 +1,7 @@
 # Sample Business Offer
 
+Fictional, reusable offer example; no client outcome or availability is asserted. Verify the actual terms before publication.
+
 ## Who This Is For
 
 People who feel stuck in energy, clarity, money, or direction and cannot move forward despite effort.
@@ -19,9 +21,9 @@ compression → defense → repetition → exhaustion.
 
 ## What I Do
 
-I identify the exact mechanism that blocks your movement, restore resource, and help you move to the next level of state and results.
+Together we examine possible barriers, clarify available resources and identify a practical next step.
 
-## Result
+## Desired Outcomes (not guaranteed)
 
 - more energy
 - clarity of direction
@@ -36,6 +38,6 @@ Then move to monthly support if needed.
 
 ## CTA
 
-Send 3–5 sentences about your situation. I will tell you what is blocking movement and what to do next.
+Send 3–5 sentences about your situation. We can explore possible barriers and a practical next step.
 
 Telegram: t.me/AndyTherapist
