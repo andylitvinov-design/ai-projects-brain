@@ -89,3 +89,17 @@ test('HTTP safety status cannot be masked by conflicting embedded error code',as
 test('catalog safety status stops globally and catalog requests bypass cache',async()=>{
  const app=await fresh();let opts;globalThis.fetch=async(_,o)=>{opts=o;return Response.json({}, {status:429});};await assert.rejects(app.loadFreeModels());assert.match(app.requestStatus().stopped,/429/);assert.equal(opts.cache,'no-store');
 });
+
+
+test('conflicting or duplicate model IDs are excluded before any inference, independent free models remain usable',async()=>{
+ const paid=model(ids[0]);paid.pricing.prompt='0.001';
+ for(const models of [[model(ids[0]),paid,model(ids[1])],[paid,model(ids[0]),model(ids[1])],[model(ids[0]),model(ids[0]),model(ids[1])]]){
+  const app=await fresh(),calls=fixture({models});
+  const catalog=await app.loadFreeModels();
+  assert.deepEqual(Array.from(catalog,m=>m.id),[ids[1]]);
+  await assert.rejects(app.chat('mock',ids[0],messages),/not verified zero/);
+  assert.equal(calls.filter(c=>c.options.body).length,0);
+  assert.match(await app.chat('mock',ids[1],messages),/Answer/);
+  assert.equal(calls.filter(c=>c.options.body).length,1);
+ }
+});

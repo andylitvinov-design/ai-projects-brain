@@ -121,7 +121,13 @@ async function loadFreeModels() {
     const data = await response.json();
     if (!Array.isArray(data?.data))
         throw new ORError("Unknown catalog format. No model calls permitted.");
-    return data.data.filter((m) => isVerifiedFree(m)).map((m) => ({
+    // A duplicated ID is an ambiguous price/identity declaration, even when
+    // one entry says free. Count all records before trusting any price row.
+    const counts = new Map();
+    for (const m of data.data) {
+        if (typeof m?.id === "string") counts.set(m.id, (counts.get(m.id) || 0) + 1);
+    }
+    return data.data.filter((m) => isVerifiedFree(m) && counts.get(m.id) === 1).map((m) => ({
         id: m.id, name: typeof m.name === "string" ? m.name : m.id,
         short: typeof m.name === "string" ? m.name : m.id, pricing: "free", priceNote: "FREE · verified catalog", trainingWarning: true,
     }));
@@ -314,3 +320,4 @@ function synthMessages(q, answers) {
 </script>
 </body>
 </html>
+
