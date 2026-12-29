@@ -167,6 +167,7 @@ success after an approximate first pass.
 
 For bug tasks:
 
+- Apply the [Agent Thinking Quality Standard](agent-thinking-quality-standard.md) debugger maturity and evidence rubric; it does not replace mandatory delivery gates.
 - Find concrete code first: file, component/function, endpoint, line, or pattern.
 - Do not start with broad hypotheses before locating the relevant implementation.
 - Do not reread unchanged files without a reason.
